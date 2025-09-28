@@ -209,7 +209,7 @@ STRICT REQUIREMENTS:
 - End with an engaging question that encourages comments
 - Target audience: Tech professionals, entrepreneurs, and technology enthusiasts
 
-DO NOT write a summary or overview. Write the complete, full-length blog post with detailed analysis and insights. Each paragraph should be substantial with specific details and examples.
+You can think through the structure first, but make sure to write the complete, full-length blog post with detailed analysis and insights. Each paragraph should be substantial with specific details and examples.
 
 Write the complete 1000+ word blog post now:
 """
@@ -224,9 +224,9 @@ Your writing style characteristics:
 - Discusses trust, security, and human factors in technology
 - Concludes with thought-provoking implications
 
-Write engaging, valuable content that provides real insights readers can't get elsewhere."""
+You may think through your approach first, but ensure you write the complete, engaging article content that provides real insights readers can't get elsewhere."""
         
-        draft_content = self._call_llm(draft_prompt, system_prompt, max_tokens=4000)
+        draft_content = self._call_llm(draft_prompt, system_prompt, max_tokens=10000)
         
         draft_data = {
             "content": draft_content,
