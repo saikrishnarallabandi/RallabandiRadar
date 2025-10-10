@@ -29,7 +29,7 @@ from fc_agents import (
 class FCPostGenerationWorkflow:
     """Orchestrates the FC-based post generation workflow"""
     
-    def __init__(self, model_name: str = "qwen2.5:0.5b"):
+    def __init__(self, model_name: str = "qwen3:8b"):
         self.model_name = model_name
         self.fc_system = FCEconomicSystem()
         self.agents = self._initialize_agents()
@@ -98,23 +98,44 @@ class FCPostGenerationWorkflow:
             ("finalize_post", self.agents['publication'].finalize_post)
         ]
         
-        for step_name, step_function in steps:
-            print(f"Executing step: {step_name}")
+        print(f"\n🔄 STARTING FC POST GENERATION WORKFLOW")
+        print(f"🎯 Topic: {state['topic']}")
+        print(f"🏷️  Theme: {state['theme']}")
+        print(f"📋 {len(steps)} steps to complete")
+        print("=" * 60)
+        
+        for i, (step_name, step_function) in enumerate(steps, 1):
+            print(f"\n⏳ STEP {i}/{len(steps)}: {step_name.replace('_', ' ').title()}")
             try:
                 state = step_function(state)
                 if state.get("errors"):
-                    print(f"Errors in {step_name}: {state['errors'][-1]}")
+                    print(f"⚠️  Step completed with errors: {state['errors'][-1]}")
                     break
+                else:
+                    print(f"✅ Step {i} completed successfully")
             except Exception as e:
-                print(f"Failed at step {step_name}: {str(e)}")
-                state["errors"].append(f"{step_name} failed: {str(e)}")
+                error_msg = f"{step_name} failed: {str(e)}"
+                print(f"❌ Step {i} failed: {str(e)}")
+                state["errors"].append(error_msg)
                 break
+        
+        print("\n" + "=" * 60)
+        if len(state.get("completed_steps", [])) == len(steps):
+            print("🎉 ALL STEPS COMPLETED SUCCESSFULLY!")
+        else:
+            print(f"⚠️  Workflow stopped after {len(state.get('completed_steps', []))} steps")
         
         return state
     
     def generate_post(self, topic: str, theme: str = "general") -> Dict:
         """Generate a complete post using the FC workflow"""
         task_id = str(uuid.uuid4())
+        
+        print(f"\n🪙 FC POST GENERATION STARTED")
+        print(f"🎯 Topic: {topic}")
+        print(f"🏷️  Theme: {theme}")
+        print(f"🆔 Task ID: {task_id}")
+        print(f"🤖 Model: {self.model_name}")
         
         # Initialize state
         initial_state = PostGenerationState(
@@ -136,23 +157,42 @@ class FCPostGenerationWorkflow:
             errors=[]
         )
         
+        # Show initial FC status
+        initial_stats = self.fc_system.get_system_stats()
+        print(f"\n💰 INITIAL FC SYSTEM STATUS:")
+        print(f"   FC in circulation: {initial_stats['fc_in_circulation']}")
+        print(f"   Active agents: {initial_stats['active_agents']}")
+        for agent_id, agent in self.fc_system.agents.items():
+            print(f"   {agent.name}: {agent.fc_balance} FC")
+        
         # Execute workflow
-        print(f"Starting FC post generation for: {topic}")
-        print(f"Initial FC system state: {self.fc_system.get_system_stats()}")
+        start_time = datetime.now()
         
         if self.workflow and LANGGRAPH_AVAILABLE:
+            print(f"\n🔗 Using LangGraph workflow...")
             try:
                 final_state = self.workflow.invoke(initial_state)
             except Exception as e:
-                print(f"LangGraph workflow failed: {str(e)}")
+                print(f"❌ LangGraph workflow failed: {str(e)}")
+                print(f"🔄 Falling back to sequential workflow...")
                 final_state = self._fallback_workflow(initial_state)
         else:
+            print(f"\n🔄 Using fallback sequential workflow...")
             final_state = self._fallback_workflow(initial_state)
+        
+        end_time = datetime.now()
+        generation_time = (end_time - start_time).total_seconds()
+        
+        # Show final FC status
+        final_stats = self.fc_system.get_system_stats()
+        print(f"\n💰 FINAL FC SYSTEM STATUS:")
+        print(f"   FC in circulation: {final_stats['fc_in_circulation']}")
+        print(f"   Total FC earned: {final_stats['total_fc_minted'] - initial_stats['total_fc_minted']}")
+        print(f"   Total FC spent: {final_stats['total_fc_burned'] - initial_stats['total_fc_burned']}")
+        print(f"   Generation time: {generation_time:.1f} seconds")
         
         # Compile results
         results = self._compile_results(final_state, task_id)
-        
-        print(f"Final FC system state: {self.fc_system.get_system_stats()}")
         
         return results
     

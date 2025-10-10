@@ -49,13 +49,13 @@ else
 fi
 
 # Pull required model
-echo "📥 Pulling Qwen2.5 0.5B model..."
-ollama pull qwen2.5:0.5b
+echo "📥 Pulling Qwen3 8B model..."
+ollama pull qwen3:8b
 if [ $? -eq 0 ]; then
     echo "✅ Model downloaded successfully"
 else
     echo "⚠️  Model download failed, but continuing..."
-    echo "   You can manually pull it later with: ollama pull qwen2.5:0.5b"
+    echo "   You can manually pull it later with: ollama pull qwen3:8b"
 fi
 
 # Install Python dependencies

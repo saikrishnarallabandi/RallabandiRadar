@@ -7,11 +7,18 @@
 # Run the setup script
 ./setup.sh
 ```
+To use different models:
+```bash
+# Pull different model
+ollama pull qwen2.5:14b
 
-This will:
+# Use in generation
+python3 scripts/fc_cli.py --topic "Your Topic" --theme trust
+# (Edit fc_agents.py to change default model)
+```ll:
 - Check if Ollama is installed
 - Start Ollama server if needed
-- Pull the Qwen3 0.6B model
+- Pull the Qwen2.5 8B model
 - Install Python dependencies
 - Create necessary directories
 
@@ -108,23 +115,23 @@ Each file contains:
 
 ## Model Options
 
-### Default: Qwen3 0.6B
-- **Size**: ~400MB
+### Default: Qwen2.5 8B
+- **Size**: ~5GB
+- **Speed**: Moderate
+- **Quality**: High quality output
+- **RAM**: ~8GB required
+
+### Alternative: Qwen2.5 0.5B
+- **Size**: ~400MB  
 - **Speed**: Very fast
 - **Quality**: Good for most posts
 - **RAM**: ~1GB required
 
-### Alternative: Qwen3 1.8B
-- **Size**: ~1GB  
-- **Speed**: Fast
-- **Quality**: Higher quality output
-- **RAM**: ~2GB required
-
-### Alternative: Qwen3 3B
-- **Size**: ~2GB
-- **Speed**: Moderate
-- **Quality**: High quality
-- **RAM**: ~4GB required
+### Alternative: Qwen2.5 14B
+- **Size**: ~8GB
+- **Speed**: Slower
+- **Quality**: Highest quality
+- **RAM**: ~16GB required
 
 To use different models:
 ```bash
@@ -149,7 +156,7 @@ ollama serve
 ollama list
 
 # Pull specific model
-ollama pull qwen3:0.6b
+ollama pull qwen2.5:8b
 ```
 
 ### Python Issues

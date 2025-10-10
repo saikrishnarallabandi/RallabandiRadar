@@ -162,7 +162,7 @@ This isn't just another AI content generator. It's a **prototype for the future 
 
 ### Core Dependencies
 - **Python 3.7+** with standard libraries
-- **Ollama** for local LLM inference
+- **Ollama** for local LLM inference (Qwen2.5:8b model)
 - **LangGraph** for workflow orchestration (optional)
 - **Basic packages**: requests, json, datetime
 

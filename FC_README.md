@@ -188,11 +188,15 @@ Each post includes:
 
 ### Model Selection
 ```bash
-# Default: Fast and efficient
+# Default: High quality (8B parameters)
 python3 fc_cli.py --topic "Your Topic"
 
-# For higher quality (requires more resources)
-ollama pull qwen2.5:1.5b
+# For faster generation (requires less resources)
+ollama pull qwen2.5:0.5b
+# Edit fc_agents.py to change default model
+
+# For maximum quality (requires more resources)
+ollama pull qwen2.5:14b
 # Edit fc_agents.py to change default model
 ```
 
@@ -221,7 +225,7 @@ curl http://localhost:11434/api/tags
 ollama serve
 
 # Pull missing models
-ollama pull qwen2.5:0.5b
+ollama pull qwen2.5:8b
 ```
 
 ### Agent FC Exhaustion
