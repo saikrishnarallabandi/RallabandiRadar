@@ -1,17 +1,15 @@
-# LangGraph Post Generation Requirements
+# FC Post Generation Requirements
 # Install with: pip install -r requirements.txt
 
-# LangGraph and LangChain
+# Core dependencies
+ollama>=0.1.7
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# LangGraph and LangChain (optional - fallback mode available)
 langgraph>=0.0.40
 langchain>=0.1.0
 langchain-core>=0.1.0
-
-# Ollama client
-ollama>=0.1.7
-
-# Additional utilities
-requests>=2.31.0
-python-dotenv>=1.0.0
 
 # Optional: For enhanced functionality
 beautifulsoup4>=4.12.0  # For web scraping research
