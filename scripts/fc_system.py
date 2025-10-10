@@ -30,7 +30,7 @@ class FCAgent:
     agent_id: str
     name: str
     agent_type: str  # "concept", "research", "synthesis", "critique", "publication"
-    fc_balance: int = 50  # Starting endowment
+    fc_balance: int = 1500  # Much higher starting endowment for realistic operations
     total_earned: int = 0
     total_spent: int = 0
     transactions: List[FCTransaction] = field(default_factory=list)
@@ -41,25 +41,25 @@ class FCAgent:
 class FCEconomicSystem:
     """Manages the FC economy for all agents"""
     
-    # FC Earning Rates (from description.md)
+    # FC Earning Rates (scaled for 1500 FC economy)
     EARNING_RATES = {
-        "retrieval": 1,
-        "interpretation": 3,
-        "synthesis": 5,
-        "novel_connection": 8,
-        "critical_evaluation": 2,
-        "final_publication": 10
+        "retrieval": 25,            # Decent reward for research
+        "interpretation": 75,       # Good reward for interpretation
+        "synthesis": 125,           # High reward for synthesis work
+        "novel_connection": 200,    # Very high reward for innovation
+        "critical_evaluation": 50,  # Moderate reward for critique
+        "final_publication": 250    # Highest reward for publication
     }
     
-    # FC Spending Costs (from description.md)
+    # FC Spending Costs (balanced for 1500 FC budgets)
     SPENDING_COSTS = {
-        "compute_access": 4,
-        "search_quota": 1,
-        "citation_retrieval": 2,
-        "memory_expansion": 5,
-        "synthesis_privilege": 10,
-        "visualization_tools": 2,
-        "peer_evaluation": 1
+        "compute_access": 50,       # Higher but affordable with large budget
+        "search_quota": 10,         # Reasonable cost for search
+        "citation_retrieval": 20,   # Moderate cost for citations
+        "memory_expansion": 75,     # Higher cost for memory
+        "synthesis_privilege": 150, # Significant but manageable cost
+        "visualization_tools": 30,  # Moderate visualization cost
+        "peer_evaluation": 15       # Small cost for peer review
     }
     
     def __init__(self):
@@ -119,18 +119,29 @@ class FCEconomicSystem:
         if agent_id not in self.agents:
             raise ValueError(f"Agent {agent_id} not registered")
         
-        amount = self.SPENDING_COSTS.get(spending_type, 0)
+        base_amount = self.SPENDING_COSTS.get(spending_type, 0)
         agent = self.agents[agent_id]
+        
+        # Add strategic spending pressure - lower balance agents pay more
+        amount = base_amount
+        if agent.fc_balance < 200:  # Very low balance penalty (< 13% of starting)
+            amount = int(base_amount * 2.0)  # 100% penalty
+        elif agent.fc_balance < 500:  # Low balance penalty (< 33% of starting)
+            amount = int(base_amount * 1.5)  # 50% penalty
         
         # Check if agent has sufficient balance
         if agent.fc_balance < amount:
-            return False, None
+            # Allow partial spending if agent is close (emergency mode)
+            if agent.fc_balance >= amount * 0.6:  # If agent has 60% of cost
+                amount = agent.fc_balance  # Spend everything they have
+            else:
+                return False, None
         
         transaction = FCTransaction(
             agent_id=agent_id,
             transaction_type="spend",
             amount=amount,
-            reason=reason,
+            reason=f"{reason} (cost: {amount}, base: {base_amount})",
             contribution_type=spending_type,
             related_task_id=task_id
         )
