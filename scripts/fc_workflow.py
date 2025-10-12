@@ -1,7 +1,22 @@
 """
-LangGraph Workflow Orchestration for FC-based Post Generation
-Coordinates the multi-agent post generation process with FC economics
+FC-based Post Generation Workflow using LangGraph
+Implements multi-agent workflow with Intelligence Credits economy
+Enhanced with Supervisor Agent for orchestration and feedback loops
 """
+
+import json
+import os
+import time
+from typing import Dict, List, Optional, TypedDict, Annotated
+from langgraph.graph import StateGraph, END, START
+from langgraph.graph.message import add_messages
+
+from fc_system import FCEconomicSystem
+from fc_agents import (
+    PostGenerationState, ConceptAgent, ResearchAgent, 
+    SynthesisAgent, CritiqueAgent, PublicationAgent
+)
+from supervisor_agent import SupervisorAgent
 
 from typing import Dict, List, Optional, Literal
 import uuid
@@ -127,8 +142,8 @@ class FCPostGenerationWorkflow:
         
         return state
     
-    def generate_post(self, topic: str, theme: str = "general") -> Dict:
-        """Generate a complete post using the FC workflow"""
+    def generate_post(self, topic: str, theme: str = "general", use_supervisor: bool = True) -> Dict:
+        """Generate a complete post using the FC workflow with supervisor orchestration"""
         task_id = str(uuid.uuid4())
         
         print(f"\n🪙 FC POST GENERATION STARTED")
@@ -136,6 +151,7 @@ class FCPostGenerationWorkflow:
         print(f"🏷️  Theme: {theme}")
         print(f"🆔 Task ID: {task_id}")
         print(f"🤖 Model: {self.model_name}")
+        print(f"🧑‍💼 Supervisor Mode: {use_supervisor}")
         
         # Initialize state
         initial_state = PostGenerationState(
@@ -168,7 +184,17 @@ class FCPostGenerationWorkflow:
         # Execute workflow
         start_time = datetime.now()
         
-        if self.workflow and LANGGRAPH_AVAILABLE:
+        if use_supervisor:
+            # Use supervisor agent for orchestration
+            print(f"\n🧑‍💼 Using Supervisor Agent orchestration...")
+            try:
+                supervisor = SupervisorAgent(self.fc_system)
+                final_state = supervisor.orchestrate_workflow(initial_state)
+            except Exception as e:
+                print(f"❌ Supervisor workflow failed: {str(e)}")
+                print(f"🔄 Falling back to sequential workflow...")
+                final_state = self._fallback_workflow(initial_state)
+        elif self.workflow and LANGGRAPH_AVAILABLE:
             print(f"\n🔗 Using LangGraph workflow...")
             try:
                 final_state = self.workflow.invoke(initial_state)

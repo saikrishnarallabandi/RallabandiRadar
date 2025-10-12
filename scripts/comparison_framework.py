@@ -124,78 +124,69 @@ class ComparisonFramework:
         if not all([FC_AVAILABLE, BASELINE_AVAILABLE, EVALUATION_AVAILABLE]):
             print("⚠️  Some systems unavailable - comparison may be limited")
     
-    def run_single_comparison(self, topic: str, theme: str = "general") -> Optional[ComparisonResult]:
-        """Run single topic comparison between IC and Baseline"""
+    def run_fc_comparison(self, topic: str, theme: str = "general", 
+                          use_supervisor: bool = True) -> Tuple[Dict, Dict]:
+        """Run FC system and baseline comparison with supervisor orchestration"""
         
-        print(f"\n🔬 SINGLE COMPARISON")
-        print(f"🎯 Topic: {topic}")
-        print(f"🏷️  Theme: {theme}")
+        print(f"\n� RUNNING FC vs BASELINE COMPARISON")
+        print(f"📝 Topic: {topic}")  
+        print(f"� Theme: {theme}")
+        print(f"🧑‍💼 Supervisor Mode: {use_supervisor}")
         print("=" * 60)
         
-        if not all([self.ic_generator, self.baseline_generator, self.analyzer]):
-            print("❌ Cannot run comparison - systems not initialized")
-            return None
-        
         try:
-            # Generate IC post
-            print("🪙 Generating IC System Post...")
-            ic_start = time.time()
-            ic_result = self.ic_generator.generate_post(topic, theme)
-            ic_time = time.time() - ic_start
+            # Run FC system with supervisor
+            print(f"\n🪙 Running FC system...")
+            fc_workflow = FCPostGenerationWorkflow()
+            fc_result = fc_workflow.generate_post(topic, theme, use_supervisor=use_supervisor)
             
-            if not ic_result.get("success"):
-                print("❌ IC generation failed")
-                return None
+            # Run baseline system
+            print(f"\n📊 Running baseline system...")
+            baseline_system = BaselinePostGenerator()
+            baseline_result = baseline_system.generate_post(topic, theme)
             
-            ic_post = ic_result["final_post"]
-            ic_metadata = {
-                "generation_time": ic_time,
-                "fc_economics": ic_result.get("fc_economics", {}),
-                "completed_steps": len(ic_result.get("completed_steps", [])),
-                "errors": len(ic_result.get("errors", [])),
-                "system_type": "intelligence_credits",
-                "workflow_type": ic_result.get("metadata", {}).get("workflow_type", "unknown")
-            }
-            
-            print(f"✅ IC post generated ({ic_time:.1f}s)")
-            
-            # Generate Baseline post
-            print("📊 Generating Baseline System Post...")
-            baseline_start = time.time()
-            baseline_result = self.baseline_generator.generate_post(topic, theme)
-            baseline_time = time.time() - baseline_start
-            
-            if not baseline_result.get("success"):
-                print("❌ Baseline generation failed")
-                return None
-            
-            baseline_post = baseline_result["final_post"]
-            baseline_metadata = {
-                "generation_time": baseline_time,
-                "performance_metrics": baseline_result.get("performance_metrics", {}),
-                "completed_steps": len(baseline_result.get("completed_steps", [])),
-                "errors": len(baseline_result.get("errors", [])),
-                "system_type": "baseline"
-            }
-            
-            print(f"✅ Baseline post generated ({baseline_time:.1f}s)")
-            
-            # Save both posts for reference
-            self._save_comparison_posts(topic, theme, ic_result, baseline_result)
-            
-            # Compare posts
-            print("🧑‍⚖️ Running LLM Evaluation...")
-            comparison = self.analyzer.compare_posts(
-                ic_post, baseline_post, topic, theme,
-                ic_metadata, baseline_metadata
-            )
-            
-            print(f"✅ Comparison completed")
-            return comparison
+            print(f"\n✅ Both systems completed successfully!")
+            return fc_result, baseline_result
             
         except Exception as e:
-            print(f"❌ Single comparison failed: {str(e)}")
+            print(f"❌ Comparison failed: {e}")
+            raise
+    
+    def run_single_comparison(self, topic: str, theme: str = "general", 
+                             use_supervisor: bool = True) -> Optional[ComparisonResult]:
+        """Run a single comparison between FC and baseline systems"""
+        
+        try:
+            print(f"\n📋 SINGLE COMPARISON: {topic[:50]}...")
+            
+            # Run both systems
+            fc_result, baseline_result = self.run_fc_comparison(topic, theme, use_supervisor)
+            
+            # Create analyzer and evaluate
+            analyzer = ComparativeAnalyzer()
+            comparison = analyzer.compare_posts(fc_result, baseline_result, topic)
+            
+            if comparison:
+                # Quick summary
+                fc_avg = comparison.fc_scores.get("average", 0)
+                baseline_avg = comparison.baseline_scores.get("average", 0)
+                winner = "FC" if fc_avg > baseline_avg else "Baseline" if baseline_avg > fc_avg else "Tie"
+                
+                print(f"🏆 Winner: {winner}")
+                print(f"📊 FC: {fc_avg:.2f} | Baseline: {baseline_avg:.2f}")
+                
+                return comparison
+            else:
+                print(f"❌ Evaluation failed for {topic}")
+                return None
+                
+        except Exception as e:
+            print(f"❌ Single comparison failed: {e}")
             return None
+            
+        except Exception as e:
+            print(f"❌ Comparison failed: {e}")
+            raise
     
     def run_batch_comparison(self, num_topics_per_theme: int = 3, 
                            themes: List[str] = None) -> List[ComparisonResult]:
@@ -254,12 +245,12 @@ class ComparisonFramework:
         
         return all_results
     
-    def run_comprehensive_analysis(self, num_samples: int = 20) -> Dict:
+    def run_comprehensive_analysis(self, num_samples: int = 20, use_supervisor: bool = True) -> Dict:
         """Run comprehensive analysis with statistical validation"""
         
         print(f"\n📊 COMPREHENSIVE ANALYSIS")
-        print(f"🔬 Sample size: {num_samples}")
-        print(f"📈 Statistical validation included")
+        print(f"🧪 Running {num_samples} comparison samples")
+        print(f"🧑‍� Supervisor Mode: {use_supervisor}")
         print("=" * 60)
         
         # Distribute samples across themes

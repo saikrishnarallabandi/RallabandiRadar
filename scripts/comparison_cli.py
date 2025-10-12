@@ -25,10 +25,27 @@ class ComparisonCLI:
         if FRAMEWORK_AVAILABLE:
             self.framework = ComparisonFramework()
     
-    def run_single_comparison(self, topic: str, theme: str = "general"):
+    def run_single_comparison(self, topic: str, theme: str = "general", 
+                            use_supervisor: bool = True):
         """Run single comparison via CLI"""
         if not self.framework:
             print("❌ Framework not available")
+            return None
+            
+        print(f"🚀 Running single comparison")
+        print(f"📝 Topic: {topic}")
+        print(f"🏷️  Theme: {theme}")
+        print(f"🧑‍💼 Supervisor Mode: {use_supervisor}")
+        print("=" * 60)
+        
+        result = self.framework.run_single_comparison(topic, theme, use_supervisor)
+        
+        if result:
+            self._display_comparison_result(result)
+            return result
+        else:
+            print("❌ Comparison failed")
+            return None
             return False
         
         print(f"🔬 Running single comparison")
@@ -67,22 +84,24 @@ class ComparisonCLI:
             print("❌ Batch comparison failed")
             return False
     
-    def run_comprehensive_analysis(self, num_samples: int = 20):
-        """Run comprehensive statistical analysis via CLI"""
+    def run_comprehensive_analysis(self, num_samples: int = 20, use_supervisor: bool = True):
+        """Run comprehensive analysis via CLI"""
         if not self.framework:
             print("❌ Framework not available")
             return False
-        
+            
         print(f"📊 Running comprehensive analysis")
         print(f"🔬 Sample size: {num_samples}")
+        print(f"🧑‍💼 Supervisor Mode: {use_supervisor}")
+        print("=" * 60)
         
-        analysis = self.framework.run_comprehensive_analysis(num_samples)
+        analysis = self.framework.run_comprehensive_analysis(num_samples, use_supervisor)
         
         if analysis:
             self._display_comprehensive_analysis(analysis)
             return True
         else:
-            print("❌ Comprehensive analysis failed")
+            print("❌ Analysis failed")
             return False
     
     def _display_comparison_result(self, result):
@@ -322,7 +341,23 @@ Examples:
         help="Sample size for comprehensive analysis (default: 20)"
     )
     
+    parser.add_argument(
+        "--supervisor",
+        action="store_true",
+        default=True,
+        help="Use supervisor agent for orchestration (default: True)"
+    )
+    
+    parser.add_argument(
+        "--no-supervisor",
+        action="store_true",
+        help="Disable supervisor agent (use linear workflow)"
+    )
+    
     args = parser.parse_args()
+    
+    # Determine supervisor mode
+    use_supervisor = args.supervisor and not args.no_supervisor
     
     # Initialize CLI
     cli = ComparisonCLI()
@@ -336,7 +371,7 @@ Examples:
         cli.interactive_mode()
     
     elif args.single:
-        success = cli.run_single_comparison(args.single, args.theme)
+        success = cli.run_single_comparison(args.single, args.theme, use_supervisor)
         sys.exit(0 if success else 1)
     
     elif args.batch:
@@ -348,7 +383,7 @@ Examples:
         sys.exit(0 if success else 1)
     
     elif args.comprehensive:
-        success = cli.run_comprehensive_analysis(args.samples)
+        success = cli.run_comprehensive_analysis(args.samples, use_supervisor)
         sys.exit(0 if success else 1)
     
     else:
